@@ -1,0 +1,276 @@
+{
+	"info": {
+		"_postman_id": "cc351f64-578c-4493-a782-ffa734ad28e4",
+		"name": "parking",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "40943527"
+	},
+	"item": [
+		{
+			"name": "admin",
+			"item": [
+				{
+					"name": "create lot",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"lot1\",\n    \"levels\": [\n        {\n            \"number\": 1,\n            \"slots\": [\n                {\n                    \"number\": \"A1\",\n                    \"parkingSlotType\": \"COMPACT\"\n                },\n                {\n                    \"number\": \"A2\",\n                    \"parkingSlotType\": \"LARGE\"\n                },\n                {\n                    \"number\": \"A3\",\n                    \"parkingSlotType\": \"MOTORCYCLE\"\n                },\n                {\n                    \"number\": \"A4\",\n                    \"parkingSlotType\": \"HANDICAPPED\"\n                }\n            ]\n        },\n        {\n            \"number\": 2,\n            \"slots\": [\n                {\n                    \"number\": \"B1\",\n                    \"parkingSlotType\": \"COMPACT\"\n                }\n            ]\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:8080/api/system/parking-lots",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"system",
+								"parking-lots"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "delete lot",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "localhost:8080/api/system/parking-lots/1",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"system",
+								"parking-lots",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "create level",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"lotId\": 2,\n    \"level\": {\n        \"number\": 3,\n        \"slots\": [\n                {\n                    \"number\": \"A1\",\n                    \"parkingSlotType\": \"MOTORCYCLE\"\n                },\n                {\n                    \"number\": \"A2\",\n                    \"parkingSlotType\": \"MOTORCYCLE\"\n                }\n            ]\n    }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:8080/api/system/parking-levels",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"system",
+								"parking-levels"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "delete level",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "localhost:8080/api/system/parking-levels/5",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"system",
+								"parking-levels",
+								"5"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "create slot",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"levelId\": 8,\n    \"slot\": {\n        \"number\": \"A3\",\n        \"parkingSlotType\": \"LARGE\"\n    }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:8080/api/system/parking-slots",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"system",
+								"parking-slots"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "update slot",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"UNDER_MAINTENANCE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:8080/api/system/parking-slots/15",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"system",
+								"parking-slots",
+								"15"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "delete slot",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:8080/api/system/parking-slots/14",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"system",
+								"parking-slots",
+								"14"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "client",
+			"item": [
+				{
+					"name": "check in",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"lotId\": 1,\n    \"licensePlate\": \"test-6-q\",\n    \"vehicleType\": \"MOTORCYCLE\",\n    \"feeType\": \"DEFAULT\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "localhost:8080/api/vehicles",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"vehicles"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "check out",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "localhost:8080/api/vehicles/test-7-q",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"vehicles",
+								"test-7-q"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get active check ins",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "localhost:8080/api/vehicles",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"vehicles"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
