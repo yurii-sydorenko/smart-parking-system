@@ -11,6 +11,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
@@ -18,7 +20,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class DefaultFeeStrategyTest {
 
-    private static final Long TEST_SECONDS = 7L;
+    private static final Duration DURATION_1 = Duration.of(7, ChronoUnit.HOURS);
+    private static final Duration DURATION_2 = Duration.ZERO;
     private static final BigDecimal TEST_CAR_BASE_RATE = BigDecimal.valueOf(11.11);
 
     @Mock
@@ -33,14 +36,25 @@ class DefaultFeeStrategyTest {
     }
 
     @Test
-    void calculate_shouldReturnProperFee() {
-        FeeContext feeContext = new FeeContext(TEST_SECONDS, FeeType.DEFAULT, VehicleType.CAR);
+    void calculate_shouldReturnProperFee_whenTotalHoursIsHigherThanMinimumBillable() {
+        FeeContext feeContext = new FeeContext(DURATION_1, FeeType.DEFAULT, VehicleType.CAR);
 
         when(feeConfig.getBaseRate(VehicleType.CAR)).thenReturn(TEST_CAR_BASE_RATE);
 
         BigDecimal fee = defaultFeeStrategy.calculate(feeContext);
 
         assertThat(fee).isEqualTo(BigDecimal.valueOf(77.77));
+    }
+
+    @Test
+    void calculate_shouldReturnProperFee_whenTotalHoursIsLowerThanMinimumBillable() {
+        FeeContext feeContext = new FeeContext(DURATION_2, FeeType.DEFAULT, VehicleType.CAR);
+
+        when(feeConfig.getBaseRate(VehicleType.CAR)).thenReturn(TEST_CAR_BASE_RATE);
+
+        BigDecimal fee = defaultFeeStrategy.calculate(feeContext);
+
+        assertThat(fee).isEqualTo(BigDecimal.valueOf(11.11));
     }
 
 }

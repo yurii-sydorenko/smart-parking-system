@@ -5,11 +5,13 @@ import com.yuriisydorenko.parking.model.constant.VehicleType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.time.Duration;
+
 @Data
 @AllArgsConstructor
 public class FeeContext {
 
-    private Long totalTimeInSeconds;
+    private Duration duration;
     private FeeType feeType;
     private VehicleType vehicleType;
 

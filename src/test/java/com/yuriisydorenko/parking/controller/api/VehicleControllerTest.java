@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
@@ -156,7 +157,7 @@ class VehicleControllerTest {
             {
                 "entryTimestamp": "2025-11-11T11:11:11Z",
                 "exitTimestamp": "2025-11-11T11:11:24Z",
-                "totalSeconds": 13,
+                "totalDuration": "13:25:24",
                 "fee": 21.57
             }
             """;
@@ -176,8 +177,8 @@ class VehicleControllerTest {
         return new CheckOutResponse(
                 Instant.parse("2025-11-11T11:11:11Z"),
                 Instant.parse("2025-11-11T11:11:24Z"),
-                13L,
-                java.math.BigDecimal.valueOf(21.57)
+                "13:25:24",
+                BigDecimal.valueOf(21.57)
         );
     }
 

@@ -18,7 +18,7 @@ public class CheckOutResponse {
     private Instant exitTimestamp;
 
     @JsonProperty
-    private Long totalSeconds;
+    private String totalDuration;
 
     @JsonProperty
     private BigDecimal fee;

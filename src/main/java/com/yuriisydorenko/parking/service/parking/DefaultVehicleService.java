@@ -9,6 +9,7 @@ import com.yuriisydorenko.parking.model.response.CheckOutResponse;
 import com.yuriisydorenko.parking.repository.VehicleRepository;
 import com.yuriisydorenko.parking.service.fee.FeeCalculator;
 import com.yuriisydorenko.parking.service.parking.factory.VehicleFactory;
+import com.yuriisydorenko.parking.util.DurationFormatter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,12 +65,12 @@ public class DefaultVehicleService implements VehicleService {
         vehicleRepository.delete(vehicle);
 
         Instant exitTimestamp = Instant.now();
-        long totalSeconds = Duration.between(vehicle.getEntryTimestamp(), exitTimestamp).getSeconds();
+        Duration duration = Duration.between(vehicle.getEntryTimestamp(), exitTimestamp);
 
-        FeeContext feeContext = new FeeContext(totalSeconds, vehicle.getFeeType(), vehicle.getVehicleType());
+        FeeContext feeContext = new FeeContext(duration, vehicle.getFeeType(), vehicle.getVehicleType());
         BigDecimal fee = feeCalculator.calculate(feeContext);
 
-        return new CheckOutResponse(vehicle.getEntryTimestamp(), exitTimestamp, totalSeconds, fee);
+        return new CheckOutResponse(vehicle.getEntryTimestamp(), exitTimestamp, DurationFormatter.formatToHMS(duration), fee);
     }
 
 }

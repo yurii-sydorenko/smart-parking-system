@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
@@ -27,6 +28,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -42,6 +44,9 @@ class DefaultVehicleServiceTest {
     private static final String TEST_LICENSE_PLATE_2 = "XYZ-789";
     private static final Instant TEST_ENTRY_TIMESTAMP_1 = Instant.parse("2025-11-11T11:11:11Z");
     private static final Instant TEST_ENTRY_TIMESTAMP_2 = Instant.parse("2025-12-12T12:12:12Z");
+    private static final Instant TEST_EXIT_TIMESTAMP_1 = Instant.parse("2025-11-11T13:45:11Z");
+    private static final Duration TEST_DURATION_1 = Duration.ofMinutes(154);
+    private static final String TEST_DURATION_1_FORMATTED = "02:34:00";
     private static final BigDecimal TEST_FEE = BigDecimal.valueOf(20.0);
 
     @Mock
@@ -163,27 +168,31 @@ class DefaultVehicleServiceTest {
 
     @Test
     void checkOut_shouldSuccessfullyReturnCheckOutResponseAndDeleteVehicleAndFreeSlot() {
-        VehicleEntity vehicleEntity = createCheckOutVehicleEntity();
+        try (MockedStatic<Instant> mockedInstant = mockStatic(Instant.class);
+             MockedStatic<Duration> mockedDuration = mockStatic(Duration.class)) {
+            mockedInstant.when(Instant::now).thenReturn(TEST_EXIT_TIMESTAMP_1);
+            mockedDuration.when(() -> Duration.between(TEST_ENTRY_TIMESTAMP_1, TEST_EXIT_TIMESTAMP_1))
+                    .thenReturn(TEST_DURATION_1);
 
-        when(vehicleRepository.findById(TEST_LICENSE_PLATE_1))
-                .thenReturn(Optional.of(vehicleEntity));
-        when(feeCalculator.calculate(any(FeeContext.class)))
-                .thenReturn(TEST_FEE);
+            VehicleEntity vehicleEntity = createCheckOutVehicleEntity();
 
-        CheckOutResponse checkOutResponse = defaultVehicleService.checkOut(TEST_LICENSE_PLATE_1);
+            when(vehicleRepository.findById(TEST_LICENSE_PLATE_1))
+                    .thenReturn(Optional.of(vehicleEntity));
+            when(feeCalculator.calculate(any(FeeContext.class)))
+                    .thenReturn(TEST_FEE);
 
-        verify(parkingSlotService).freeParkingSlot(vehicleEntity.getParkingSlot());
-        verify(vehicleRepository).delete(vehicleEntity);
+            CheckOutResponse checkOutResponse = defaultVehicleService.checkOut(TEST_LICENSE_PLATE_1);
 
-        assertThat(checkOutResponse).satisfies(actualResponse -> {
-            assertThat(actualResponse.getEntryTimestamp()).isEqualTo(vehicleEntity.getEntryTimestamp());
-            assertThat(actualResponse.getExitTimestamp()).isNotNull();
+            verify(parkingSlotService).freeParkingSlot(vehicleEntity.getParkingSlot());
+            verify(vehicleRepository).delete(vehicleEntity);
 
-            long expectedTotalSeconds = Duration.between(vehicleEntity.getEntryTimestamp(), checkOutResponse.getExitTimestamp()).getSeconds();
-            assertThat(actualResponse.getTotalSeconds()).isEqualTo(expectedTotalSeconds);
-
-            assertThat(actualResponse.getFee()).isEqualTo(TEST_FEE);
-        });
+            assertThat(checkOutResponse).satisfies(actualResponse -> {
+                assertThat(actualResponse.getEntryTimestamp()).isEqualTo(vehicleEntity.getEntryTimestamp());
+                assertThat(actualResponse.getExitTimestamp()).isNotNull();
+                assertThat(actualResponse.getTotalDuration()).isEqualTo(TEST_DURATION_1_FORMATTED);
+                assertThat(actualResponse.getFee()).isEqualTo(TEST_FEE);
+            });
+        }
     }
 
     private VehicleEntity createCheckOutVehicleEntity() {

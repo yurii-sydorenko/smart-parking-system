@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.mockito.Mockito.verify;
@@ -17,8 +18,6 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class FeeCalculatorTest {
-
-    private static final Long TEST_SECONDS = 7L;
 
     @Mock
     private DefaultFeeStrategy defaultFeeStrategy;
@@ -33,7 +32,7 @@ class FeeCalculatorTest {
 
     @Test
     void calculate_shouldCallDefaultFeeStrategy_whenFeeTypeIsDefault() {
-        FeeContext feeContext = new FeeContext(TEST_SECONDS, FeeType.DEFAULT, VehicleType.CAR);
+        FeeContext feeContext = new FeeContext(Duration.ZERO, FeeType.DEFAULT, VehicleType.CAR);
 
         feeCalculator.calculate(feeContext);
 

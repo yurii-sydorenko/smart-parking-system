@@ -11,6 +11,8 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public abstract class FeeStrategy {
 
+    protected static final Integer CENTS_PART = 2;
+
     @Getter
     protected final FeeType feeType;
     protected final FeeConfig feeConfig;
